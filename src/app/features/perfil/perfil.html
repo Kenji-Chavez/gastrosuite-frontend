@@ -1,0 +1,122 @@
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-7">
+
+            @if (mensaje()) {
+            <div class="alert shadow-sm rounded-4 mb-4" [ngClass]="'alert-' + mensaje()!.tipo" role="alert">
+                <strong>{{ mensaje()!.texto }}</strong>
+            </div>
+            }
+
+            @if (cargando()) {
+            <div class="text-center py-5">
+                <div class="spinner-border text-primary" role="status"></div>
+            </div>
+            } @else {
+            <form [formGroup]="form" (ngSubmit)="guardar()">
+
+                <!-- ===== Datos de cuenta ===== -->
+                <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+                    <h4 class="fw-bold text-dark mb-3">
+                        <i class="bi bi-person-circle text-primary me-2"></i>Mi cuenta
+                    </h4>
+
+                    <div class="mb-3">
+                        <label for="username" class="form-label fw-semibold small">Nombre de usuario</label>
+                        <input id="username" type="text" class="form-control" formControlName="username">
+                        @if (form.controls.username.invalid && form.controls.username.touched) {
+                        <div class="text-danger small mt-1">
+                            El nombre de usuario es requerido, mínimo 3 caracteres.
+                        </div>
+                        }
+                        @if (form.controls.username.value.trim() !== usernameOriginal()) {
+                        <div class="text-warning small mt-1">
+                            <i class="bi bi-info-circle me-1"></i>
+                            Si cambias tu usuario, tendrás que iniciar sesión de nuevo.
+                        </div>
+                        }
+                    </div>
+                </div>
+
+                <!-- ===== Cambiar contraseña ===== -->
+                <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+
+                    <h4 class="fw-bold text-dark mb-1">
+                        <i class="bi bi-key-fill text-warning me-2"></i>
+                        Cambiar contraseña
+                    </h4>
+
+                    <p class="text-muted small mb-3">
+                        Déjalo en blanco si no quieres cambiarla.
+                    </p>
+
+                    <div class="mb-3">
+                        <label for="passwordNueva" class="form-label fw-semibold small">
+                            Nueva contraseña
+                        </label>
+
+                        <input id="passwordNueva" type="password" class="form-control" formControlName="passwordNueva"
+                            autocomplete="new-password" placeholder="Ingresa tu nueva contraseña">
+
+                        @if (
+                        form.controls.passwordNueva.hasError('minlength') &&
+                        form.controls.passwordNueva.touched
+                        ) {
+                        <div class="text-danger small mt-1">
+                            La contraseña debe tener al menos 6 caracteres.
+                        </div>
+                        }
+                    </div>
+
+                </div>
+
+                <!-- ===== Datos del restaurante (solo admin) ===== -->
+                @if (tieneRestaurante()) {
+                <div class="card border-0 shadow-sm rounded-4 p-4 mb-4" formGroupName="restaurante">
+                    <h4 class="fw-bold text-dark mb-3">
+                        <i class="bi bi-shop text-success me-2"></i>Mi restaurante
+                    </h4>
+
+                    <div class="mb-3">
+                        <label for="nombre" class="form-label fw-semibold small">Nombre</label>
+                        <input id="nombre" type="text" class="form-control" formControlName="nombre">
+                        @if (form.controls.restaurante.controls.nombre.invalid &&
+                        form.controls.restaurante.controls.nombre.touched) {
+                        <div class="text-danger small mt-1">El nombre es requerido.</div>
+                        }
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="direccion" class="form-label fw-semibold small">Dirección</label>
+                        <input id="direccion" type="text" class="form-control" formControlName="direccion">
+                        @if (form.controls.restaurante.controls.direccion.invalid &&
+                        form.controls.restaurante.controls.direccion.touched) {
+                        <div class="text-danger small mt-1">La dirección es requerida.</div>
+                        }
+                    </div>
+
+                    <div class="mb-1">
+                        <label for="telefono" class="form-label fw-semibold small">Teléfono</label>
+                        <input id="telefono" type="text" class="form-control" formControlName="telefono">
+                        @if (form.controls.restaurante.controls.telefono.invalid &&
+                        form.controls.restaurante.controls.telefono.touched) {
+                        <div class="text-danger small mt-1">El teléfono es requerido.</div>
+                        }
+                    </div>
+                </div>
+                }
+
+                <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold" [disabled]="guardando()">
+                    @if (guardando()) {
+                    <span class="spinner-border spinner-border-sm me-2"></span>Guardando...
+                    } @else {
+                    Guardar cambios
+                    }
+                </button>
+
+            </form>
+            }
+
+        </div>
+    </div>
+</div>

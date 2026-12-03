@@ -1,0 +1,267 @@
+<div class="container py-5">
+
+  <!-- Alerta Flotante Elegante -->
+  @if (mensajeAlerta()) {
+  <div class="alert alert-{{ mensajeAlerta()?.tipo }} alert-dismissible fade show shadow-sm rounded-4 mb-4"
+    role="alert">
+    <i class="bi"
+      [ngClass]="mensajeAlerta()?.tipo === 'success' ? 'bi-check-circle-fill' : 'bi-exclamation-triangle-fill'"></i>
+    <strong class="ms-2">{{ mensajeAlerta()?.texto }}</strong>
+  </div>
+  }
+
+  <!-- Encabezado Dinámico -->
+  <div class="row mb-4">
+    <div class="col-12">
+      <div
+        class="p-4 bg-light rounded-4 border shadow-sm d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+        <div>
+          @if (isAdmin()) {
+          <span
+            class="badge bg-warning-subtle text-warning mb-2 px-3 py-1 rounded-pill fw-semibold border border-warning-subtle">
+            <i class="bi bi-shield-lock-fill me-1"></i> Panel de Administrador
+          </span>
+          } @else {
+          <span class="badge bg-primary-subtle text-primary mb-2 px-3 py-1 rounded-pill fw-semibold">
+            <i class="bi bi-person-badge me-1"></i> Panel de Comensal
+          </span>
+          }
+          <h2 class="fw-bold text-dark mb-1">¡Bienvenido, {{ username() }}!</h2>
+          <p class="text-muted mb-0">
+            @if (isAdmin()) {
+            Supervisa las reservas de tu local y aprueba o rechaza solicitudes
+            } @else {
+            Explora locales y gestiona tus reservas de mesas en tiempo real.
+            }
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= VISTA DE CLIENTE / COMENSAL ================= -->
+  @if (!isAdmin()) {
+  <div class="row g-4">
+    <div class="col-lg-7">
+      <div class="card border-0 shadow-sm rounded-4 p-4 h-100 bg-white">
+        <h4 class="fw-bold text-dark mb-3"><i class="bi bi-shop text-primary me-2"></i>Restaurantes Registrados</h4>
+        <p class="text-muted small mb-4">Selecciona una mesa disponible para realizar tu reserva.</p>
+
+        <div class="d-flex flex-column gap-3">
+          @for (rest of restaurantes(); track rest.idRestaurante) {
+          <div class="border rounded-4 p-3 shadow-sm bg-light">
+            <h5 class="fw-bold text-dark mb-1">{{ rest.nombre }}</h5>
+            <p class="text-muted small mb-2"><i class="bi bi-geo-alt me-1"></i>{{ rest.direccion }} | <i
+                class="bi bi-telephone me-1"></i>{{ rest.telefono }}</p>
+
+            <hr class="my-2">
+            <span class="small fw-semibold text-secondary d-block mb-2">Mesas en este local:</span>
+
+            <div class="d-flex flex-wrap gap-2">
+              @if (rest.mesas && rest.mesas.length > 0) {
+              @for (mesa of rest.mesas; track mesa.idMesa) {
+              <div
+                class="p-2 px-3 border rounded-3 bg-white d-flex align-items-center justify-content-between gap-3 shadow-sm"
+                style="min-width: 180px;">
+                <div>
+                  <span class="fw-bold text-dark d-block" style="font-size: 0.9rem;">Mesa #{{ mesa.numero }}</span>
+                  <span class="text-muted" style="font-size: 0.75rem;"><i class="bi bi-people-fill me-1"></i>Cap: {{
+                    mesa.capacidad }} pers.</span>
+                </div>
+                <div>
+                  @if (mesa.estado) {
+                  <div class="d-flex flex-column align-items-end gap-1">
+                    <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-0.5"
+                      style="font-size: 0.7rem;">Libre</span>
+                    <button class="btn btn-outline-primary btn-sm px-2 py-0" style="font-size: 0.75rem;"
+                      (click)="abrirModalReserva(mesa)">Reservar</button>
+                  </div>
+                  } @else {
+                  <span class="badge bg-danger-subtle text-danger border border-danger-subtle px-2 py-0.5"
+                    style="font-size: 0.7rem;">Ocupada</span>
+                  }
+                </div>
+              </div>
+              }
+              } @else {
+              <span class="small text-muted fst-italic">No hay mesas registradas aún.</span>
+              }
+            </div>
+          </div>
+          }
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-5">
+      <div class="card border-0 shadow-sm rounded-4 p-4 h-100 bg-white">
+        <h4 class="fw-bold text-dark mb-3"><i class="bi bi-calendar-check text-success me-2"></i>Mis Reservas</h4>
+        <p class="text-muted small mb-4">Estado actual de tus mesas apartadas.</p>
+
+        <div class="d-flex flex-column gap-3">
+          @for (reserva of misReservas(); track reserva.idReserva) {
+          <div class="card border bg-light rounded-3 p-3">
+            <div class="d-flex justify-content-between align-items-start mb-2">
+              <h6 class="fw-bold text-dark mb-0">Mesa #{{ reserva.mesa?.numero }}</h6>
+              @if (reserva.estado) {
+              <span class="badge bg-success">Confirmada</span>
+              } @else {
+              <span class="badge bg-warning text-dark">Pendiente de Aprobación</span>
+              }
+            </div>
+            <p class="small text-muted mb-1"><i class="bi bi-shop me-1"></i> {{ reserva.mesa?.restaurante?.nombre }}</p>
+            <p class="small text-muted mb-1"><i class="bi bi-calendar-event me-1"></i> {{
+              formatearFecha(reserva.fechaReserva) }}</p>
+            <p class="small text-muted mb-2"><i class="bi bi-people me-1"></i> Personas: {{ reserva.cantidadPersonas }}
+            </p>
+          </div>
+          } @empty {
+          <p class="text-muted small text-center py-4">No tienes reservas registradas actualmente.</p>
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+  }
+
+  <!-- ================= VISTA DE ADMINISTRADOR ================= -->
+  @if (isAdmin()) {
+  <div class="row g-4">
+    <div class="col-12">
+      <div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
+        <h4 class="fw-bold text-dark mb-3"><i class="bi bi-clipboard2-check-fill text-warning me-2"></i>Gestión de
+          Reservas de Clientes</h4>
+        <p class="text-muted small mb-4">Supervisa las solicitudes de reserva y aprueba o cancela según disponibilidad.
+        </p>
+
+        <div class="table-responsive">
+          <table class="table table-hover align-middle">
+            <thead class="table-light">
+              <tr>
+                <th>ID</th>
+                <th>Cliente</th>
+                <th>Mesa / Local</th>
+                <th>Fecha y Hora</th>
+                <th>Personas</th>
+                <th>Estado</th>
+                <th class="text-end">Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (reserva of todasLasReservas(); track reserva.idReserva; let i = $index) {
+              <tr>
+                <td class="fw-bold">#{{ i + 1 }}</td>
+                <td>{{ reserva.usuario?.username || 'Comensal' }}</td>
+                <td>Mesa #{{ reserva.mesa?.numero }} ({{ reserva.mesa?.restaurante?.nombre }})</td>
+                <td>{{ formatearFecha(reserva.fechaReserva) }}</td>
+                <td>{{ reserva.cantidadPersonas }}</td>
+                <td>
+                  @if (reserva.estado) {
+                  <span class="badge bg-success-subtle text-success border border-success-subtle">Confirmada</span>
+                  } @else {
+                  <span class="badge bg-warning-subtle text-warning border border-warning-subtle">Pendiente</span>
+                  }
+                </td>
+                <td class="text-end">
+                  <div class="d-flex justify-content-end gap-2">
+                    @if (!reserva.estado) {
+                    <!-- Si está PENDIENTE (false): Solo mostramos el botón de Confirmar -->
+                    <button class="btn btn-success btn-sm px-2 py-1" (click)="aprobarReserva(reserva.idReserva)">
+                      <i class="bi bi-check-lg me-1"></i> Confirmar
+                    </button>
+                    } @else {
+                    <!-- Si está CONFIRMADA (true): Muestra el botón de Cancelar abriendo el modal de confirmación -->
+                    <button class="btn btn-outline-danger btn-sm px-2 py-1" data-bs-toggle="modal"
+                      data-bs-target="#modalConfirmarCancelar" (click)="abrirModalCancelar(reserva.idReserva!)">
+                      <i class="bi bi-x-lg me-1"></i> Cancelar
+                    </button>
+                    }
+                  </div>
+                </td>
+              </tr>
+              } @empty {
+              <tr>
+                <td colspan="7" class="text-center text-muted py-4">No hay reservas registradas en el sistema.</td>
+              </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+  }
+
+</div>
+
+<!-- ================= MODAL DE RESERVA (CLIENTE) ================= -->
+@if (mostrarModal()) {
+<div class="modal fade show d-block" tabindex="-1" style="background-color: rgba(0,0,0,0.5);">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow-lg rounded-4">
+
+      <div class="modal-header bg-primary text-white rounded-top-4">
+        <h5 class="modal-title fw-bold"><i class="bi bi-calendar-plus me-2"></i> Reservar Mesa #{{
+          mesaSeleccionada()?.numero }}</h5>
+        <button type="button" class="btn-close btn-close-white" (click)="cerrarModal()"></button>
+      </div>
+
+      <form [formGroup]="reservaForm" (ngSubmit)="confirmarReserva()">
+        <div class="modal-body p-4">
+          <p class="text-muted small mb-3">Completa los datos para asegurar tu espacio en el restaurante.</p>
+
+          <div class="mb-3">
+            <label class="form-label fw-semibold small text-dark">Fecha y Hora de la Reserva:</label>
+            <input type="datetime-local" class="form-control rounded-3" formControlName="fechaReserva">
+            @if (reservaForm.get('fechaReserva')?.invalid && reservaForm.get('fechaReserva')?.touched) {
+            <div class="text-danger small mt-1">La fecha y hora son obligatorias.</div>
+            }
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label fw-semibold small text-dark">
+              Cantidad de Personas <span class="text-muted fw-normal">(Máx: {{ mesaSeleccionada()?.capacidad }}):</span>
+            </label>
+            <input type="number" class="form-control rounded-3" min="1" [max]="mesaSeleccionada()?.capacidad || 10"
+              formControlName="cantidadPersonas">
+            @if (reservaForm.get('cantidadPersonas')?.hasError('max')) {
+            <div class="text-danger small mt-1"><i class="bi bi-exclamation-triangle-fill me-1"></i> Supera la capacidad
+              máxima de esta mesa.</div>
+            }
+          </div>
+        </div>
+
+        <div class="modal-footer bg-light rounded-bottom-4 px-4 py-3">
+          <button type="button" class="btn btn-outline-secondary btn-sm px-3" (click)="cerrarModal()">Cancelar</button>
+          <button type="submit" class="btn btn-primary btn-sm px-4" [disabled]="reservaForm.invalid">Confirmar
+            Reserva</button>
+        </div>
+      </form>
+
+    </div>
+  </div>
+</div>
+}
+
+<!-- ================= MODAL DE CONFIRMACIÓN DE CANCELACIÓN (ADMIN) ================= -->
+<div class="modal fade" id="modalConfirmarCancelar" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow-lg rounded-4">
+      <div class="modal-header bg-danger text-white rounded-top-4">
+        <h5 class="modal-title fw-bold">
+          <i class="bi bi-exclamation-triangle-fill me-2"></i> Confirmar Cancelación
+        </h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body p-4">
+        <p class="text-secondary mb-0">¿Estás seguro de que deseas cancelar esta reserva? Esta acción liberará la mesa
+          asociada y cambiará el estado actual.</p>
+      </div>
+      <div class="modal-footer bg-light rounded-bottom-4 px-4 py-3">
+        <button type="button" class="btn btn-outline-secondary btn-sm px-3" data-bs-dismiss="modal">Cerrar</button>
+        <button type="button" class="btn btn-danger btn-sm px-3" data-bs-dismiss="modal"
+          (click)="ejecutarCancelacion()">Sí, cancelar reserva</button>
+      </div>
+    </div>
+  </div>
+</div>

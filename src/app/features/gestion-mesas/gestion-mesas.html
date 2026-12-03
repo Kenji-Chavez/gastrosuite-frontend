@@ -1,0 +1,151 @@
+<div class="container py-5">
+
+  <!-- Alerta Flotante -->
+  @if (mensajeAlerta()) {
+  <div class="alert alert-{{ mensajeAlerta()?.tipo }} alert-dismissible fade show shadow-sm rounded-4 mb-4"
+    role="alert">
+    <strong>{{ mensajeAlerta()?.texto }}</strong>
+  </div>
+  }
+
+  <!-- Encabezado -->
+  <div class="row mb-4">
+    <div class="col-12">
+      <div
+        class="p-4 bg-light rounded-4 border shadow-sm d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+        <div>
+          <span
+            class="badge bg-warning-subtle text-warning mb-2 px-3 py-1 rounded-pill fw-semibold border border-warning-subtle">
+            <i class="bi bi-shield-lock-fill me-1"></i> Panel de Administrador
+          </span>
+          <h2 class="fw-bold text-dark mb-1">Gestión de Mesas</h2>
+          <p class="text-muted mb-0">Crea, edita y administra el estado de las mesas de tu local en tiempo real.</p>
+        </div>
+        <button class="btn btn-primary px-3 py-2 rounded-pill shadow-sm" data-bs-toggle="modal"
+          data-bs-target="#modalMesa" (click)="abrirModalCrear()">
+          + Nueva Mesa
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Tabla de Mesas -->
+  <div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
+    <h4 class="fw-bold text-dark mb-3"><i class="bi bi-list-ul text-primary me-2"></i>Mesas de tu Local</h4>
+    <div class="table-responsive">
+      <table class="table table-hover align-middle">
+        <thead class="table-light">
+          <tr>
+            <th>Número de Mesa</th>
+            <th>Capacidad</th>
+            <th>Estado</th>
+            <th class="text-end">Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (mesa of mesas(); track mesa.idMesa) {
+          <tr>
+            <td class="fw-bold text-dark">Mesa #{{ mesa.numero }}</td>
+            <td>{{ mesa.capacidad }} personas</td>
+            <td>
+              @if (mesa.estado) {
+              <span
+                class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1">Disponible</span>
+              } @else {
+              <span class="badge bg-danger-subtle text-danger border border-danger-subtle px-2 py-1">Ocupada</span>
+              }
+            </td>
+            <td class="text-end">
+              <div class="d-flex justify-content-end gap-2">
+                <!-- Botón Editar con Texto visible -->
+                <button class="btn btn-outline-warning btn-sm px-3 py-1 rounded-pill fw-semibold" data-bs-toggle="modal"
+                  data-bs-target="#modalMesa" (click)="abrirModalEditar(mesa)">
+                  Editar
+                </button>
+                <!-- Botón Eliminar que abre su propio Modal -->
+                <button class="btn btn-outline-danger btn-sm px-3 py-1 rounded-pill fw-semibold" data-bs-toggle="modal"
+                  data-bs-target="#modalEliminar" (click)="prepararEliminacion(mesa)">
+                  Eliminar
+                </button>
+              </div>
+            </td>
+          </tr>
+          } @empty {
+          <tr>
+            <td colspan="4" class="text-center text-muted py-4">No hay mesas registradas actualmente.</td>
+          </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<!-- ================= MODAL CREAR / EDITAR MESA ================= -->
+<div class="modal fade" id="modalMesa" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow-lg rounded-4">
+      <div class="modal-header bg-primary text-white rounded-top-4">
+        <h5 class="modal-title fw-bold">
+          {{ mesaEnEdicionId === null ? 'Registrar Nueva Mesa' : 'Editar Mesa' }}
+        </h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+
+      <form [formGroup]="mesaForm" (ngSubmit)="guardarMesa()">
+        <div class="modal-body p-4">
+          <div class="mb-3">
+            <label class="form-label fw-semibold small text-dark">Número de Mesa:</label>
+            <input type="number" class="form-control rounded-3" min="1" formControlName="numero">
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label fw-semibold small text-dark">Capacidad (Personas):</label>
+            <input type="number" class="form-control rounded-3" min="1" formControlName="capacidad">
+          </div>
+
+          <div class="mb-3 form-check">
+            <input type="checkbox" class="form-check-input" id="estadoMesa" formControlName="estado">
+            <label class="form-check-label small fw-semibold text-dark" for="estadoMesa">Mesa Disponible (Libre)</label>
+          </div>
+        </div>
+
+        <div class="modal-footer bg-light rounded-bottom-4 px-4 py-3">
+          <button type="button" class="btn btn-outline-secondary btn-sm px-3" data-bs-dismiss="modal">Cancelar</button>
+          <button type="submit" class="btn btn-primary btn-sm px-4" data-bs-dismiss="modal"
+            [disabled]="mesaForm.invalid">
+            {{ mesaEnEdicionId === null ? 'Crear Mesa' : 'Guardar Cambios' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- ================= MODAL CONFIRMAR ELIMINACIÓN ================= -->
+<div class="modal fade" id="modalEliminar" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow-lg rounded-4">
+      <div class="modal-header bg-danger text-white rounded-top-4">
+        <h5 class="modal-title fw-bold">
+          <i class="bi bi-exclamation-triangle-fill me-2"></i> Confirmar Eliminación
+        </h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body p-4 text-center">
+        <p class="text-dark mb-2">¿Estás seguro de que deseas eliminar la <strong>Mesa #{{ mesaAEliminar?.numero
+            }}</strong>?</p>
+        <p class="text-muted small mb-0">Esta acción no se puede deshacer.</p>
+      </div>
+      <div class="modal-footer bg-light rounded-bottom-4 px-4 py-3 justify-content-center">
+        <button type="button" class="btn btn-outline-secondary btn-sm px-3" data-bs-dismiss="modal">Cancelar</button>
+        <button type="button" class="btn btn-danger btn-sm px-4" data-bs-dismiss="modal"
+          (click)="confirmarEliminacion()">
+          Sí, Eliminar
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
